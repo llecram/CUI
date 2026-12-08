@@ -1777,8 +1777,7 @@ static void build_searchable_select(cui_ctx *ui, void *user) {
     cui_select(ui, "choice", items, 2, &c->choice, .searchable = c->searchable);
 }
 
-/** Escape closes the search and leaves its trigger available to Enter, also
- * while the list animates closed; Enter opens a plain select without picking. */
+/** Escape returns focus to the trigger. Enter opens a plain select without picking. */
 static void test_searchable_select_reopen(void) {
     printf("searchable select: keyboard reopening after Escape\n");
     for (int animated = 0; animated < 2; animated++) {
@@ -4758,14 +4757,30 @@ static void build_menu(cui_ctx *ui, void *u) {
 static void test_menu(void) {
     printf("overlays: dropdown menu with mouse and keyboard\n");
     cui_ctx *ui = new_ctx();
+    cui_set_theme(ui, CUI_THEME_DARK);   /* the panel and the window have distinct fills */
     menu_ctx m = { 0, 0 };
     run(ui, build_menu, &m, 2);
+    cui_set_reduced_motion(ui, false);
     cui_rect tr = rect_of(ui, m.trigger);
     CHECK(tr.w > 0);
     click_at(ui, build_menu, &m, tr.x + 10, tr.y + 10);
-    run(ui, build_menu, &m, 3);
     /* second item: menu at trigger bottom + 6, panel padding 6, items 32 tall */
-    click_at(ui, build_menu, &m, tr.x + 40, tr.y + tr.h + 6 + 6 + 32 + 16);
+    int x = (int)tr.x + 100, y = (int)(tr.y + tr.h) + 6 + 6 + 32 + 16;
+    static unsigned char pixels[800 * 600 * 4];
+    unsigned char *row = pixels + (y * 800 + x) * 4;
+    cui_sw_render(g_sw, cui_get_draw_data(ui), pixels, 800, 600, 800 * 4, CUI_SW_RGBA);
+    cui_color panel = cui_color_of(ui, CUI_COLOR_SURFACE_RAISED);
+    CHECK(row[0] == panel.r && row[1] == panel.g && row[2] == panel.b);
+    cui_input_mouse_move(ui, x, y);
+    run(ui, build_menu, &m, 1);
+    cui_sw_render(g_sw, cui_get_draw_data(ui), pixels, 800, 600, 800 * 4, CUI_SW_RGBA);
+    unsigned char highlight[4];
+    memcpy(highlight, row, 4);
+    CHECK(row[0] != panel.r || row[1] != panel.g || row[2] != panel.b);
+    run(ui, build_menu, &m, 15);
+    cui_sw_render(g_sw, cui_get_draw_data(ui), pixels, 800, 600, 800 * 4, CUI_SW_RGBA);
+    CHECK(memcmp(highlight, row, 4) == 0);
+    click_at(ui, build_menu, &m, x, y);
     CHECK(m.chosen == 2);
     run(ui, build_menu, &m, 3);
     /* open again, choose with arrows + enter */

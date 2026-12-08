@@ -1215,11 +1215,13 @@ int cui__scroll_begin_ex(cui_ctx *ui, cui_id id, const cui_box *box, bool horizo
         if (sideways) { dx = dy; dy = 0; }
         if (dy != 0 && max_y > 0) {
             st->ty -= dy * line;
+            if (ui->scroll_precise) st->y = cui__clampf(st->ty, 0, max_y);
             st->last_activity = ui->time;
             ui->scroll_dy = 0;
         }
         if (dx != 0 && horizontal && max_x > 0) {
             st->tx -= dx * line;
+            if (ui->scroll_precise) st->x = cui__clampf(st->tx, 0, max_x);
             st->last_activity = ui->time;
             if (sideways) ui->scroll_dy = 0;
             else ui->scroll_dx = 0;

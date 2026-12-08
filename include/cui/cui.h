@@ -797,7 +797,7 @@ typedef struct cui_select_opts {
     bool disabled;
     cui_size width;
 } cui_select_opts;
-/* Enter opens the list or picks the highlighted item. A searchable select
+/* The list opens at full size. Enter opens it or picks the highlighted item. A searchable select
  * returns focus to its trigger when its list closes. */
 CUI_API bool cui_select_ex(cui_ctx *ui, const char *id, const char *const *items, int count, int *index, const cui_select_opts *opts);
 
@@ -891,7 +891,7 @@ CUI_API void cui_popover_close(cui_ctx *ui, const char *id);
 CUI_API void cui_popover_toggle(cui_ctx *ui, const char *id);
 CUI_API bool cui_popover_is_open(cui_ctx *ui, const char *id);
 
-/* Dropdown menu: a button that opens a menu. Items return true when chosen. */
+/* A button that opens a menu at full size on the opening frame. Items return true when chosen. */
 typedef struct cui_menu_opts {
     int _;
     const char *icon;

@@ -32,12 +32,15 @@ What changed in CUI, newest first. Every component mentioned here runs live in t
 
 ### Changed
 
+- Scroll areas on macOS follow precise trackpad gestures and momentum on the first frame, including when the pointer moves to another scroll area.
+- Dropdowns and context menus open at full size and opacity on the first frame. Menu items highlight immediately when pointed to or selected with the arrow keys.
 - Windows builds that list the source files by hand add `src/platform/cui_win32_composition.c` next to `cui_app_win32.c` ([Without CMake](docs/getting-started.md#without-cmake)); CMake and the single-file build include it ([#176](https://github.com/yappologistic/CUI/pull/176)).
 - `cui_sw_render` and `cui_gl_render` clear to the alpha of `cui_draw_data.clear_color`, premultiplied, where they always cleared opaque, so a frame drawn with a theme background that is not opaque comes out translucent. A `cui_app` window without a backdrop stays opaque ([#176](https://github.com/yappologistic/CUI/pull/176)).
 - `-DCUI_PLATFORM=wayland` now builds the native Wayland window instead of the SDL2 backend held to its Wayland driver, so it needs `wayland-client`, `wayland-egl`, `wayland-cursor`, `xkbcommon`, `wayland-protocols` 1.31 or newer and `wayland-scanner` rather than SDL2. The native window has no input-method support yet: an app that needs it on Wayland can build with `-DCUI_PLATFORM=sdl2` and run with `SDL_VIDEODRIVER=wayland` ([#163](https://github.com/yappologistic/CUI/pull/163)).
 
 ### Fixed
 
+- Closing a Cocoa window releases its mouse tracking area. A delayed pointer-exit event can safely arrive while the next window processes input.
 - Popover: inside a popover's block, and inside the popovers in it, `cui_popover_close`, `cui_popover_toggle` and `cui_popover_is_open` find that popover by its id, so an Apply button in the block closes it, as in the documented example. They looked the id up in the block's own scope: the popover stayed open and read as closed ([#183](https://github.com/yappologistic/CUI/pull/183)).
 - A tooltip longer than 255 bytes ends before a character that does not fit whole. It ended in that character's first bytes, which a font with a replacement character drew as `U+FFFD` ([#181](https://github.com/yappologistic/CUI/pull/181)).
 - A candlestick chart focused with Tab keeps drawing its candles with the focus ring around them; it drew only the ring.

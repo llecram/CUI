@@ -240,7 +240,7 @@ cui_scroll(ui, .id = "messages", .gap = 8) {
 }
 ```
 
-A scroll area fills the remaining height of its parent by default, scrolls smoothly with the wheel or trackpad, and shows a thin scrollbar while scrolling or when hovered near the edge. The thumb can be dragged. Set `.horizontal = true` to scroll both ways. A vertical-only area leaves horizontal wheel input available to its children. Jump with `cui_scroll_to(ui, "messages", 0)`.
+A scroll area fills the remaining height of its parent by default, scrolls smoothly with the wheel or trackpad, and shows a thin scrollbar while scrolling or when hovered near the edge. On macOS, a trackpad gesture and its momentum move the content by the reported distance on the first frame. The thumb can be dragged. Set `.horizontal = true` to scroll both ways. A vertical-only area leaves horizontal wheel input available to its children. Jump with `cui_scroll_to(ui, "messages", 0)`.
 
 For keyboard selection in a list whose rows differ in height, `cui_scroll_reveal(ui, "messages", row)` keeps the selected row in view with the least movement. It compares the row's and the area's rectangles from the latest layout: when the row is wholly in view nothing moves, otherwise the list scrolls just enough to show the edge that was cut off, and a row taller than the area gets its top at the top. Before the first layout, when neither rectangle is known yet, it does nothing. Call it on the frame the selection changes, inside or before the area, from the id scope the area was named in (as with `cui_scroll_to`):
 

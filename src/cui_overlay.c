@@ -113,11 +113,15 @@ bool cui__popup_begin(cui_ctx *ui, cui_id id, cui_id anchor, int placement, floa
             if (!inside && !on_anchor && ui->frame > p->opened_frame) p->open = false;
         }
     }
-    float target = p->open ? 1.0f : 0.0f;
-    if (p->open) cui__spring(ui, &p->s, target, CUI__SPRING_ENTER);
-    else cui__spring(ui, &p->s, target, CUI__SPRING_EXIT);
-    if (!p->open && p->s.x <= 0.01f) { p->s.x = 0; p->s.v = 0; return false; }
-    float t = cui__clampf(p->s.x, 0, 1);
+    float t = 1.0f;
+    if (menu) {
+        if (!p->open) return false;
+    } else {
+        if (p->open) cui__spring(ui, &p->s, 1.0f, CUI__SPRING_ENTER);
+        else cui__spring(ui, &p->s, 0.0f, CUI__SPRING_EXIT);
+        if (!p->open && p->s.x <= 0.01f) { p->s.x = 0; p->s.v = 0; return false; }
+        t = cui__clampf(p->s.x, 0, 1);
+    }
     p->anchor = anchor;
     int z = p->z ? p->z : 1000 + ++ui->layer_seq;
     p->z = z;
@@ -239,8 +243,6 @@ bool cui_context_menu_begin(cui_ctx *ui, const char *id) {
 
 void cui_context_menu_end(cui_ctx *ui) { cui__popup_end(ui); }
 
-typedef struct { float hover; } cui__item_state;
-
 bool cui_menu_item_ex(cui_ctx *ui, const char *label, const cui_menu_item_opts *o) {
     cui_menu_item_opts d;
     memset(&d, 0, sizeof d);
@@ -256,8 +258,6 @@ bool cui_menu_item_ex(cui_ctx *ui, const char *label, const cui_menu_item_opts *
     cui_pop_disabled(ui);
     if (r.hovered && nav && (ui->mx != ui->pmx || ui->my != ui->pmy || !nav->keyboard)) { nav->highlight = index; nav->keyboard = false; }
     bool hl = nav && nav->highlight == index && !disabled;
-    cui__item_state *st = cui_state(ui, id, sizeof *st);
-    cui__tween(ui, &st->hover, hl ? 1.0f : 0.0f, CUI__T_HIGHLIGHT);
     int i = cui__node_new(ui, id);
     cui_node *n = &ui->nodes[i];
     n->dir = CUI_ROW; n->align = CUI_ALIGN_CENTER; n->gap = 10;
@@ -266,8 +266,7 @@ bool cui_menu_item_ex(cui_ctx *ui, const char *label, const cui_menu_item_opts *
     n->w = CUI_FILL;
     n->self_align = CUI_ALIGN_STRETCH;
     n->radius = CUI_CORNERS(CUI_MAX(6.0f, ui->theme.radius_panel - 6.0f));
-    cui_color hover_bg = o->danger ? cui_alpha(CUI_C(ui, DANGER), 0.1f) : CUI_C(ui, ACTIVE);
-    n->bg = cui_alpha(hover_bg, st->hover);
+    if (hl) n->bg = o->danger ? cui_alpha(CUI_C(ui, DANGER), 0.1f) : CUI_C(ui, ACTIVE);
     n->opacity = disabled ? CUI__DISABLED : 1.0f;
     cui__mark_interactive(ui, i, 0);
     if (r.hovered && !disabled) cui__set_cursor(ui, CUI_CURSOR_HAND);
@@ -405,8 +404,7 @@ bool cui_select_ex(cui_ctx *ui, const char *id_str, const char *const *items, in
     cui_id sid = cui_make_id(ui, "#q");
     cui_pop_id(ui);
     bool building = cui__popup_begin(ui, pid, id, CUI_PLACE_BOTTOM_START, 0, 6, 0, true);
-    /* Esc or a click outside closed it just now: refocus before the field is built,
-     * because while the list animates out the field is disabled and drops the focus */
+    /* Esc or an outside click may have just dismissed the search field. */
     cui__select_refocus(ui, id, sid, p && p->open && o->searchable, disabled);
     if (building) {
         if (o->searchable) {

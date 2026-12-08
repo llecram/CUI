@@ -28,6 +28,8 @@ cui_app_destroy(app);
 
 `cui_app_frame` shows the previous frame, waits until there is something to do, and starts the next one. It returns false once the window is closed, or on macOS when the app is quit from its menu, with Cmd-Q, from the Dock or by AppleScript, so the code after the loop always runs. The callback form also gives smooth live resizing on Windows and macOS: the content keeps redrawing while the user drags the window's edge.
 
+When driving two Cocoa windows from one loop, call `cui_end_frame(ui)` after building each window, before calling `cui_app_frame` for the other one. Both windows receive events from the same queue. Ending each frame at that point preserves clicks that arrive while the other window processes events. Let one window wait for input and call `cui_request_wakeup(ui, 0)` on the secondary window each frame so the two waits do not add together.
+
 `cui_app_desc` sets up the window. Every field is optional:
 
 | Field | Meaning |

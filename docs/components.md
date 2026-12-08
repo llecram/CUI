@@ -236,7 +236,7 @@ Returns the same flags as the text field: `CUI_CHANGED` on a frame the text chan
 
 ## Select and combobox
 
-Picks one item from a list that opens under the field. With search it becomes a combobox.
+Picks one item from a list that opens at full size under the field. With search it becomes a combobox.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/components/select-dark.png"><img src="images/components/select.png" alt="Select"></picture>
 
@@ -382,7 +382,7 @@ cui_context_menu(ui, "file-menu") {                   /* right click on the prev
 }
 ```
 
-Menus open with a short scale and fade from the trigger, close on a click outside, Esc or after choosing. Item options: `icon`, `shortcut`, `danger`, `disabled`, `checked`. Menu options: `icon`, `variant`, `placement`, `width`, `icon_only`. Keyboard: Down opens from the focused trigger, Up/Down move, Enter chooses.
+Menus appear at full size on the opening frame. The highlight follows the pointer or arrow keys immediately. Press Down to open a focused trigger, Up or Down to move, and Enter to choose. Choosing an item, pressing Esc or clicking outside closes the menu. Item options include `icon`, `shortcut`, `danger`, `disabled` and `checked`. Menu options include `icon`, `variant`, `placement`, `width` and `icon_only`.
 
 ## Popover
 

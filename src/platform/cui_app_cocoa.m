@@ -107,6 +107,7 @@ static cui_key cui__mac_key(NSEvent *e) {
 
 - (void)updateTrackingAreas {
     if (self.tracking) [self removeTrackingArea:self.tracking];
+    if (!self.app) { self.tracking = nil; [super updateTrackingAreas]; return; }
     self.tracking = [[NSTrackingArea alloc] initWithRect:self.bounds
                                                  options:NSTrackingMouseEnteredAndExited | NSTrackingMouseMoved |
                                                          NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect | NSTrackingCursorUpdate
@@ -116,6 +117,7 @@ static cui_key cui__mac_key(NSEvent *e) {
 }
 
 - (void)mouseAt:(NSEvent *)e {
+    if (!self.app) return;
     NSPoint p = [self convertPoint:e.locationInWindow fromView:nil];
     cui_input_mouse_move(self.app->ui, (float)p.x, (float)p.y);
 }
@@ -146,7 +148,7 @@ static cui_key cui__mac_key(NSEvent *e) {
 - (void)rightMouseDragged:(NSEvent *)e { [self mouseAt:e]; }
 - (void)otherMouseDragged:(NSEvent *)e { [self mouseAt:e]; }
 - (void)mouseEntered:(NSEvent *)e { [self mouseAt:e]; }
-- (void)mouseExited:(NSEvent *)e { (void)e; if (!cui_mouse_down(self.app->ui, CUI_MOUSE_LEFT)) cui_input_mouse_leave(self.app->ui); }
+- (void)mouseExited:(NSEvent *)e { (void)e; if (self.app && !cui_mouse_down(self.app->ui, CUI_MOUSE_LEFT)) cui_input_mouse_leave(self.app->ui); }
 - (void)mouseDown:(NSEvent *)e { [self mouseAt:e]; cui_input_mouse_button(self.app->ui, CUI_MOUSE_LEFT, true); }
 - (void)mouseUp:(NSEvent *)e { [self mouseAt:e]; cui_input_mouse_button(self.app->ui, CUI_MOUSE_LEFT, false); }
 - (void)rightMouseDown:(NSEvent *)e { [self mouseAt:e]; cui_input_mouse_button(self.app->ui, CUI_MOUSE_RIGHT, true); }
@@ -156,8 +158,10 @@ static cui_key cui__mac_key(NSEvent *e) {
 
 - (void)scrollWheel:(NSEvent *)e {
     float dx = (float)e.scrollingDeltaX, dy = (float)e.scrollingDeltaY;
-    if (e.hasPreciseScrollingDeltas) { dx /= 44.0f; dy /= 44.0f; }
-    cui_input_scroll(self.app->ui, dx, dy);
+    bool precise = e.hasPreciseScrollingDeltas;
+    if (precise) { dx /= 44.0f; dy /= 44.0f; }
+    [self mouseAt:e];
+    cui__input_scroll(self.app->ui, dx, dy, precise);
 }
 
 - (void)cursorUpdate:(NSEvent *)e { (void)e; }
@@ -401,6 +405,10 @@ void cui__plat_shutdown(cui_app *app) {
     p.window.delegate = nil;
     if (NSApp.delegate == p) NSApp.delegate = nil;
     [p.window close];
+    /* AppKit can deliver a queued tracking event while another window pumps events. */
+    p.view.app = NULL;
+    if (p.view.tracking) [p.view removeTrackingArea:p.view.tracking];
+    p.view.tracking = nil;
     p.window = nil;
     p.view = nil;
 }

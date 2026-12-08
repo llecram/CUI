@@ -51,14 +51,15 @@ CUI's look is deliberate. These are the rules every component follows, and they 
 
 | Job | Time |
 |---|---|
-| A row following the pointer or the keys | 100 ms |
+| A dropdown or context menu opening or closing, or a command highlight moving | Immediate |
+| A list row following the pointer or the keys | 100 ms |
 | Hover color, edges, icon color | 140 ms |
 | A focus ring appearing | 140 ms |
 | A check, selection or switch reporting its new state | 180 ms |
 | A disclosure, tree or accordion opening | 320 ms spring, no overshoot |
-| A popover, menu, tooltip or hover card appearing | 280 ms spring from 96% scale, rising 6 pt |
+| A popover, tooltip or hover card appearing | 280 ms spring from 96% scale, rising 6 pt |
 | A dialog appearing | 340 ms spring |
-| Any floating layer leaving | 160 ms |
+| An animated floating layer leaving | 160 ms |
 
 - Disabled is one opacity everywhere (45%).
 - After an idle pause, a newly started transition advances by one animation frame. This also applies when a veil covers its content again or the user scrolls the hex view. The application clock still counts the full pause.

@@ -141,6 +141,11 @@ static void scroll_overflow(cui_sw_renderer *sw) {
         CHECK(last.x >= view.x && last.x + last.w <= view.x + view.w, "last child unreachable");
         cui_input_scroll(ui, 4, 0); scroll_frame(ui);
         CHECK(st->x == 0 && st->tx == 0 && ui->nodes[2].rect.x == start, "cannot scroll back to start");
+        cui_set_reduced_motion(ui, false);
+        cui__input_scroll(ui, -0.5f, 0, true); scroll_frame(ui);
+        CHECK(st->x == 22 && st->tx == 22, "trackpad delta must land on its first frame");
+        cui_input_scroll(ui, -1, 0); scroll_frame(ui);
+        CHECK(st->x > 22 && st->x < 66 && st->tx == 66, "wheel steps must still animate");
         cui_destroy(ui);
     }
     printf("LTR/RTL overflow: content 240, viewport 100, wheel reaches 140 and returns to 0\n");

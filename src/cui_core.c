@@ -599,12 +599,17 @@ void cui_input_mouse_button(cui_ctx *ui, cui_mouse_button b, bool down) {
     ui->mdown[b] = down;
 }
 
-void cui_input_scroll(cui_ctx *ui, float dx, float dy) {
+void cui__input_scroll(cui_ctx *ui, float dx, float dy, bool precise) {
     const cui_input_event event = { .kind = CUI_INPUT_SCROLL, .delta = {dx, dy} };
     if (cui__input_handled(ui, &event)) return;
     ui->scroll_dx += dx;
     ui->scroll_dy += dy;
+    if (dx != 0 || dy != 0) ui->scroll_precise = precise;
     cui__poke(ui);
+}
+
+void cui_input_scroll(cui_ctx *ui, float dx, float dy) {
+    cui__input_scroll(ui, dx, dy, false);
 }
 
 /* ---- multi-touch ---- */
@@ -1206,6 +1211,7 @@ void cui_end_frame(cui_ctx *ui) {
     for (int i = 0; i < 3; i++) { ui->mpressed[i] = false; ui->mreleased[i] = false; }
     for (int i = 0; i < CUI_TOUCH_MAX; i++) { ui->tpressed[i] = false; ui->treleased[i] = false; }
     ui->scroll_dx = ui->scroll_dy = 0;
+    ui->scroll_precise = false;
     memset(ui->kpressed, 0, sizeof ui->kpressed);
     ui->wanted_frame = cui_needs_redraw(ui);
     ui->text_in_len = 0;

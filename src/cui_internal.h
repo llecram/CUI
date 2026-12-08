@@ -131,9 +131,9 @@ float cui__tween(cui_ctx *ui, float *x, float target, float duration);   /* expo
 #define CUI__T_FOCUS     0.14f   /* focus rings and focused edges */
 #define CUI__T_STATE     0.18f   /* checked, selected, on: fills that report a state */
 #define CUI__SPRING_EXPAND 0.32f, 0.0f   /* disclosures, trees, accordions open and close */
-#define CUI__SPRING_ENTER  0.28f, 0.0f   /* popovers, menus, tooltips, hover cards */
+#define CUI__SPRING_ENTER  0.28f, 0.0f   /* popovers, tooltips, hover cards */
 #define CUI__SPRING_DIALOG 0.34f, 0.0f   /* dialogs */
-#define CUI__SPRING_EXIT   0.16f, 0.0f   /* every floating layer leaves faster than it came */
+#define CUI__SPRING_EXIT   0.16f, 0.0f   /* animated floating layers leaving */
 #define CUI__ENTER_SCALE 0.96f   /* floating layers grow from here */
 #define CUI__PRESS       0.97f   /* buttons, chips, tiles */
 #define CUI__PRESS_WIDE  0.98f   /* rows and cards: wide targets travel further at the same scale */
@@ -475,6 +475,7 @@ typedef struct cui_modal_layer {
     int z;
 } cui_modal_layer;
 cui_interact cui__interact(cui_ctx *ui, cui_id id, int flags);
+void cui__input_scroll(cui_ctx *ui, float dx, float dy, bool precise);
 /* the layer is the modal's, or a popup opened from inside it (cui_core.c) */
 bool cui__layer_in_modal(cui_ctx *ui, cui_id layer, cui_id modal);
 void cui__mark_interactive(cui_ctx *ui, int node, int flags);
@@ -626,6 +627,7 @@ struct cui_ctx {
         float first_x, first_y, last_x, last_y;
     } pending_clicks;               /* input collected before the frame clock advances */
     float scroll_dx, scroll_dy;
+    bool scroll_precise;   /* the platform supplies continuous motion, including momentum */
     /* multi-touch; fingers land in slot 0..CUI_TOUCH_MAX-1 as the platform
      * reports them, and the per-frame pressed/released flags reset each frame */
     bool tdown[CUI_TOUCH_MAX], tpressed[CUI_TOUCH_MAX], treleased[CUI_TOUCH_MAX];
